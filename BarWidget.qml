@@ -22,8 +22,6 @@ BarWidget {
     directory: Qt.resolvedUrl("i18n")
   }
 
-  // Command output is untrusted: keep it short and strip anything that could
-  // become markup in the shell's shared tooltip.
   function clean(value) {
     var s = String(value === null || value === undefined ? "" : value)
     s = s.replace(/[<>&"'\n\r]/g, "").slice(0, 24)
@@ -79,50 +77,52 @@ BarWidget {
   }
 
   implicitWidth: row.implicitWidth
-  implicitHeight: row.implicitHeight
+  implicitHeight: root.bar ? root.bar.barSize : row.implicitHeight
 
   Row {
     id: row
-    spacing: 0
+    anchors.verticalCenter: parent.verticalCenter
+    spacing: 4
 
-    BarIconButton {
-      id: cpuButton
-      bar: root.bar
-      text: "󰻠" // md-cpu_64_bit
-      labelText: root.cpuValue
-      slotSize: Commons.Style.bar.iconCanvas
-      tooltipText: root.tooltipText
-      onPressed: root.refresh()
+    Text {
+      text: "󰻠 " + root.cpuValue
+      color: root.bar ? root.bar.barForeground : Commons.Color.foreground
+      font.family: root.bar ? root.bar.fontFamily : Commons.Style.font.family
+      font.pixelSize: Commons.Style.bar.iconFont
+      renderType: Text.NativeRendering
     }
-
-    BarIconButton {
-      id: fanButton
-      bar: root.bar
-      text: "󰈐" // md-fan
-      labelText: root.fanValue === "--" ? "--" : root.fanValue
-      slotSize: Commons.Style.bar.iconCanvas
-      tooltipText: root.tooltipText
-      onPressed: root.refresh()
+    Text {
+      text: "󰈐 " + (root.fanValue === "--" ? "--" : root.fanValue)
+      color: root.bar ? root.bar.barForeground : Commons.Color.foreground
+      font.family: root.bar ? root.bar.fontFamily : Commons.Style.font.family
+      font.pixelSize: Commons.Style.bar.iconFont
+      renderType: Text.NativeRendering
     }
-
-    BarIconButton {
-      id: diskButton
-      bar: root.bar
-      text: "󰋊" // md-harddisk
-      labelText: root.diskValue
-      slotSize: Commons.Style.bar.iconCanvas
-      tooltipText: root.tooltipText
-      onPressed: root.refresh()
+    Text {
+      text: "󰋊 " + root.diskValue
+      color: root.bar ? root.bar.barForeground : Commons.Color.foreground
+      font.family: root.bar ? root.bar.fontFamily : Commons.Style.font.family
+      font.pixelSize: Commons.Style.bar.iconFont
+      renderType: Text.NativeRendering
     }
+    Text {
+      text: "󰍛 " + root.memValue
+      color: root.bar ? root.bar.barForeground : Commons.Color.foreground
+      font.family: root.bar ? root.bar.fontFamily : Commons.Style.font.family
+      font.pixelSize: Commons.Style.bar.iconFont
+      renderType: Text.NativeRendering
+    }
+  }
 
-    BarIconButton {
-      id: memButton
-      bar: root.bar
-      text: "󰍛" // md-memory
-      labelText: root.memValue
-      slotSize: Commons.Style.bar.iconCanvas
-      tooltipText: root.tooltipText
-      onPressed: root.refresh()
+  MouseArea {
+    anchors.fill: parent
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    onEntered: if (root.bar) root.bar.showTooltip(root, root.tooltipText)
+    onExited: if (root.bar) root.bar.hideTooltip(root)
+    onClicked: {
+      if (root.bar) root.bar.hideTooltip(root)
+      root.refresh()
     }
   }
 }
