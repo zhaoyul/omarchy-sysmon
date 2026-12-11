@@ -15,17 +15,20 @@ percentage, memory total). Click to refresh immediately. Data refreshes every
 ## Install
 
 ```sh
-git clone https://github.com/zhaoyul/omarchy-sysmon.git \
-  ~/.config/omarchy/plugins/kevin.sysmon
-
-omarchy-shell shell rescanPlugins
-omarchy plugin enable kevin.sysmon
-omarchy bar move kevin.sysmon --section right --after omarchy.monitor
+omarchy plugin add https://github.com/zhaoyul/omarchy-sysmon.git --enable
 ```
 
-The last two commands place the widget on the right side of the bar; adjust
-`--section` / `--after` to taste. `shell.json` hot-reloads on save. If a change
-does not show up, force a reload with `omarchy restart shell`.
+Place it on the bar wherever you like, for example:
+
+```sh
+omarchy bar put kevin.sysmon --section right --after omarchy.monitor
+```
+
+## Update
+
+```sh
+omarchy plugin update kevin.sysmon
+```
 
 Validate the plugin manifest with:
 
